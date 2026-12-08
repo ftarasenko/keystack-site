@@ -1286,7 +1286,16 @@ img {
   text-underline-offset: 5px;
 }
 .locale span {
-  color: var(--muted);
+  color: #6b6b6b;
+}
+.footer-band .locale a {
+  color: var(--white);
+}
+.footer-band .locale a:not([aria-current='true']) {
+  color: rgba(255, 255, 255, 0.78);
+}
+.footer-band .locale span {
+  color: rgba(255, 255, 255, 0.6);
 }
 .mobile-drawer .locale {
   padding-top: 4px;
