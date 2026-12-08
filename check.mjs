@@ -23,6 +23,9 @@ const toFile = urlPath => {
 };
 const allowedExternal = new Set(['https://docs.keystack.ru/']);
 const forbidden = [
+  [/полная изоляци|full isolation/i, 'unverified isolation claim'],
+  [/NAT-шлюз|NAT gateway/i, 'unverified NAT gateway claim'],
+  [/развёртывание, масштабирование и обновление|deploy, scale and update clusters/i, 'unverified Kubernetes lifecycle claim'],
   [/\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b|\b192\.168\.\d/, 'private IP address'],
   [/\.(vm\.)?lab\.itkey\.com|gitlab\.itkey|vault\.itkey|harbor\.private|repo\.itkey|warp\.e2e|platform-ops|\bPQ-[0-9a-f]{6}\b|\bPO\d{3,}\b/i, 'internal host or task id'],
   [/sales@itkey\.com/, 'prototype address (the brief says info@keystack.ru)'],

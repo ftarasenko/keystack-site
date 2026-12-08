@@ -20,6 +20,11 @@ test('call-to-action targets are the agreed ones', () => {
   assert.equal(links.demo, 'mailto:info@keystack.ru');
 });
 
+test('copy has no claim that was removed after verification', () => {
+  const text = JSON.stringify(content);
+  assert.doesNotMatch(text, /полная изоляци|full isolation|NAT-шлюз|NAT gateway|sales@itkey/i);
+});
+
 // Build under two different public addresses (the output goes to dist/).
 for (const siteUrl of ['https://example.github.io/some-repo/', 'https://example.org/']) {
   test(`build and check pass for ${siteUrl}`, () => {

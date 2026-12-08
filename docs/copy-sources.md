@@ -1,0 +1,58 @@
+# Copy sources
+
+Every claim on the homepage, where it comes from, and what was changed after checking.
+"Brief" is the Juice-1 handoff brief (the only facts the design was allowed to use).
+Docs pages are under `https://docs.keystack.ru/ru/latest/`.
+
+## Claims kept
+
+| Claim on the page | Source |
+| --- | --- |
+| KeyStack is ITKey's cloud platform on OpenStack for private and public clouds | Brief; https://docs.keystack.ru/ru/latest/product/architecture.html |
+| Brings together management of virtual machines, networks and storage | Brief; https://docs.keystack.ru/ru/latest/product/architecture.html |
+| KeyLCM automates cloud deployment and operations after launch (Day 2) | Brief; https://docs.keystack.ru/ru/latest/administration/admin-guide.html (section "Операции второго дня"); https://docs.keystack.ru/ru/latest/product/architecture/lcm.html ("подготавливает физические серверы, организует и автоматизирует развёртывание регионов и операции эксплуатации") |
+| Region configuration lives in Git, most operations run in CI/CD pipelines (pills "Configuration in Git", "CI/CD pipelines") | https://docs.keystack.ru/ru/latest/product/architecture/lcm.html |
+| Lifecycle steps: server preparation, region deployment, operations | https://docs.keystack.ru/ru/latest/product/architecture/lcm.html |
+| Management of infrastructure in several data centres | Brief; https://docs.keystack.ru/ru/latest/installation/adminui-multiregion-configuration.html (an extra region connects to the Admin Portal when it was deployed by the same LCM node or shares the same Vault/Secman) |
+| Management of Kubernetes infrastructure (KaaS) | Brief; https://keystack.ru/ (product page). Not described on docs.keystack.ru, see open decision 2 |
+| Project networks, subnets, routers managed through Neutron | https://docs.keystack.ru/ru/latest/product/architecture/networks.html |
+| Routers with NAT (SNAT) and Floating IP | https://docs.keystack.ru/ru/latest/product/architecture/networks.html ("централизованный NAT", "Floating IP обеспечивает трансляцию внешнего адреса") |
+| Load balancing (Octavia, optional) | https://docs.keystack.ru/ru/latest/administration/octavia-administration.html ("опциональный сервис… По умолчанию Octavia отключена") |
+| VMs on the KVM hypervisor | https://docs.keystack.ru/ru/latest/product/architecture/data-plane.html |
+| Resources set by instance types (flavors) and project quotas | https://docs.keystack.ru/ru/latest/administration/vm-administration-flavors.html; https://docs.keystack.ru/ru/latest/administration/project-quotas.html |
+| Volumes attached to VMs, size can be extended | https://docs.keystack.ru/ru/latest/administration/cinder.html ("Расширение тома", "Расширение подключённого тома"; for the attached case "при поддержке данной функции") |
+| Documentation link | Brief: https://docs.keystack.ru/ |
+| Demo link | Brief: mailto:info@keystack.ru |
+
+## Claims removed or reworded
+
+| Was | Now | Why |
+| --- | --- | --- |
+| "Полная изоляция" / "full isolation" (cloud infrastructure card) | removed | Not in the brief or the docs as a product claim. Docs only say tenant traffic is separated by VLAN or VXLAN/GRE in the network layer |
+| KaaS: "развёртывание, масштабирование и обновление кластеров" | "Управление инфраструктурой Kubernetes (KaaS)" | No docs URL for a cluster lifecycle claim. Only the brief's wording is kept |
+| "NAT-шлюзы" / "NAT gateways" | routers with NAT and Floating IP | The docs describe virtual routers with NAT, not gateways as a product |
+| "Балансировка нагрузки" without a qualifier | "(Octavia, опционально)" | Octavia is off by default |
+| "Гибкое управление вычислительными ресурсами" | flavors and project quotas | Replaced by what the docs describe |
+| "Единое управление ... между несколькими ЦОД" | extra regions connect to one Admin Portal | Matches the multi-region page |
+| Lifecycle "Проектирование / Day 0 / Day 1" | "Подготовка серверов / Развёртывание регионов", Git and CI/CD pills | Day 0 and Day 1 are not in the brief or the docs. Day 2 is in the brief |
+| Nav "Продукты" and "О нас" | "Возможности" and "Жизненный цикл" | The sections are capabilities and the lifecycle, not products or an About page |
+| Form pages (demo, pilot, quote), A/B switcher, concept pages from the prototype | dropped | The brief has two actions only: a docs link and a mailto link |
+
+## Contact address
+
+The earlier prototype used `sales@itkey.com`. This site uses `info@keystack.ru`: the brief names it
+for «Запросить демо» and it is the address on keystack.ru. `sales@itkey.com` is rejected by `check.mjs`.
+
+## Company details
+
+The footer says "© KeyStack, ITKey" only. The legal entity (ООО «Ключевые ИТ решения»; disclosure page
+https://itkey.com/raskrytie-informatsii/) is not on the page, see open decision 4.
+
+## Open decisions
+
+1. Privacy policy: no verified ITKey URL was found (guessed paths returned 404, neither keystack.ru nor itkey.com links one),
+   so the page has no privacy link. It matters once a form or analytics is added. Needs the owner to name the URL.
+2. KaaS wording: confirm the brief's one-line wording against keystack.ru, or supply a docs URL for more.
+3. Headline "Гибкая облачная платформа": "flexible" is from the Juice-1 design, not the brief. Keep or drop.
+4. Legal entity line in the footer: add it, or keep the short copyright.
+5. Custom domain: when chosen, set the Pages custom domain; no code change (the workflow takes the address from Pages).
