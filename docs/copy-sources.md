@@ -21,6 +21,7 @@ Docs pages are under `https://docs.keystack.ru/ru/latest/`.
 | VMs on the KVM hypervisor | https://docs.keystack.ru/ru/latest/product/architecture/data-plane.html |
 | Resources set by instance types (flavors) and project quotas | https://docs.keystack.ru/ru/latest/administration/vm-administration-flavors.html; https://docs.keystack.ru/ru/latest/administration/project-quotas.html |
 | Volumes attached to VMs, size can be extended | https://docs.keystack.ru/ru/latest/administration/cinder.html ("Расширение тома", "Расширение подключённого тома"; for the attached case "при поддержке данной функции") |
+| Onboarding video section: title, short description, four highlights, durations 8:43 (RU) and 7:21 (EN), AI narration and fictional-data note | Published video notes of the onboarding v2 release (title and description rewritten for the site). Own-language links: VK Video and YouTube per language; the other language is an alternate. Durations from the published pages (VK embed 523 s for the RU video) |
 | Documentation link | Brief: https://docs.keystack.ru/ |
 | Demo link | Brief: mailto:info@keystack.ru |
 
@@ -57,3 +58,9 @@ https://itkey.com/raskrytie-informatsii/) is not on the page, see open decision 
 3. Headline "Гибкая облачная платформа": "flexible" is from the Juice-1 design, not the brief. Keep or drop.
 4. Legal entity line in the footer: add it, or keep the short copyright.
 5. Custom domain: when chosen, set the Pages custom domain; no code change (the workflow takes the address from Pages).
+
+## Onboarding videos
+
+- Four owner-supplied links: VK 456239017 and YouTube y3dxXwkeh7A are Russian; VK 456239018 and YouTube Lsa6JsY268s are English.
+- Language identified from the YouTube page titles; the VK pages need a sign-in, so VK follows the pairing and order of the links and the VK embed durations (523 s for 456239017 matches the 8:43 Russian cut).
+- Click-to-load: the section is plain links with a CSS poster. No iframe, player script or image from VK or YouTube loads before a click (check.mjs forbids them).

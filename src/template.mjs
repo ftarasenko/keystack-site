@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { links } from './content.mjs';
+import { links, videos } from './content.mjs';
 
 const partial = name => readFileSync(new URL(`./partials/${name}`, import.meta.url), 'utf8').trim();
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
@@ -14,6 +14,40 @@ export function createTemplates(site) {
   const path = (...parts) => `${site.base}${parts.join('')}`;
   const asset = file => path('assets/', file);
   const external = (c, text, cls, extra = '') => `<a href="${links.docs}" target="_blank" rel="noopener noreferrer" class="${cls}"${extra}>${text}<span class="sr-only"> (${escape(c.external)})</span></a>`;
+  const outLink = (c, href, inner, cls, extra = '') => `<a href="${href}" target="_blank" rel="noopener noreferrer" class="${cls}"${extra}>${inner}<span class="sr-only"> (${escape(c.external)})</span></a>`;
+
+  // Click-to-load: plain links, no iframe and no third-party request before a click.
+  function videoSection(c) {
+    const v = c.video;
+    const own = videos[c.lang];
+    const alt = videos[c.lang === 'ru' ? 'en' : 'ru'];
+    const play = `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 19,12 8,19" fill="currentColor"/></svg>`;
+    const buttons = [['vk', 'btn btn-primary'], ['yt', 'btn btn-outline']].map(([key, cls]) => outLink(c, own[key], `${escape(v.watch)}&nbsp;${escape(v.platforms[key])}`, cls)).join('');
+    const altLinks = ['vk', 'yt'].map(key => outLink(c, alt[key], escape(v.platforms[key]), 'btn btn-outline btn-small', ` lang="${alt.lang}"`)).join('');
+    const items = own.highlights.map(item => `<li>${escape(item)}</li>`).join('');
+    return `<section class="video-band" id="video" aria-labelledby="videoTitle">
+<div class="container">
+<div class="video-header"><h2 class="section-heading" id="videoTitle">${lines(v.title)}</h2><p class="video-subline">${lines(v.sub)}</p></div>
+<article class="video-main" aria-label="${escape(v.label)}">
+${outLink(c, own.vk, `<span class="poster-meta">${own.lang.toUpperCase()} · ${escape(own.duration)}</span><span class="poster-play">${play}</span><span class="poster-brand">${cube(28)}<span>KeyStack</span></span>`, 'video-poster', ' tabindex="-1" aria-hidden="true"').replace(/<span class="sr-only">[^<]*<\/span>/, '')}
+<div class="video-info">
+<h3 class="video-title" lang="${own.lang}">${escape(own.title)}</h3>
+<p class="video-text">${escape(own.text)}</p>
+<p class="video-meta-label">${escape(v.highlights)}</p>
+<ul class="video-list">${items}</ul>
+<div class="video-actions">${buttons}</div>
+<p class="video-meta">${escape(v.duration)}: ${escape(own.duration)}</p>
+</div>
+</article>
+<div class="video-alt" role="group" aria-label="${escape(v.altLinks)}">
+<div class="video-alt-text"><p class="video-alt-label">${escape(v.altLabel)} · ${escape(alt.duration)}</p><p class="video-alt-title" lang="${alt.lang}">${escape(alt.title)}</p></div>
+<div class="video-alt-links">${altLinks}</div>
+</div>
+<p class="video-note">${escape(v.disclosure)} ${escape(v.note)}</p>
+</div>
+</section>
+`;
+  }
   const docsBtn = (c, cls = 'btn btn-outline') => external(c, escape(c.docs), cls);
   const demoBtn = (c, cls = 'btn btn-primary') => `<a href="${links.demo}" class="${cls}">${escape(c.demo)}</a>`;
 
@@ -109,7 +143,7 @@ ${benefits}
 ${solutions}
 </div></div>
 </section>
-<section class="lifecycle-band" id="lifecycle" data-reveal>
+${videoSection(c)}<section class="lifecycle-band" id="lifecycle" data-reveal>
 <div class="container"><h2 class="section-heading">${escape(c.lifecycleTitle)}</h2><p class="lifecycle-subline">${lines(c.lifecycleSub)}</p></div>
 <div class="timeline-stage"><div class="timeline-rule" aria-hidden="true"></div><div class="timeline-nodes">${nodes}</div></div>
 <div class="lifecycle-pills"><span class="pill pill--light">${escape(p0)}</span><span class="pill pill--light">${escape(p1)}</span><span class="pill pill--day2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2 22,7.5 12,13 2,7.5" fill="#ffffff"/><polygon points="2,7.5 12,13 12,22 2,16.5" fill="rgba(255,255,255,0.75)"/><polygon points="22,7.5 12,13 12,22 22,16.5" fill="rgba(255,255,255,0.5)"/></svg>${escape(p2)}</span></div>

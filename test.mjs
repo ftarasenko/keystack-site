@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { content, links } from './src/content.mjs';
+import { content, links, videos } from './src/content.mjs';
 
 const node = process.execPath;
 const here = import.meta.dirname;
@@ -18,6 +18,14 @@ test('ru and en carry the same structure', () => {
 test('call-to-action targets are the agreed ones', () => {
   assert.equal(links.docs, 'https://docs.keystack.ru/');
   assert.equal(links.demo, 'mailto:info@keystack.ru');
+});
+
+test('onboarding video links are the published ones, own language first', () => {
+  assert.equal(videos.ru.vk, 'https://vkvideo.ru/video-244071701_456239017');
+  assert.equal(videos.en.vk, 'https://vkvideo.ru/video-244071701_456239018');
+  assert.equal(videos.ru.yt, 'https://www.youtube.com/watch?v=y3dxXwkeh7A');
+  assert.equal(videos.en.yt, 'https://www.youtube.com/watch?v=Lsa6JsY268s');
+  assert.equal(videos.ru.highlights.length, videos.en.highlights.length);
 });
 
 test('copy has no claim that was removed after verification', () => {

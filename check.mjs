@@ -3,6 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { base, siteUrl } from './src/config.mjs';
+import { videos } from './src/content.mjs';
 
 const dist = resolve(import.meta.dirname, 'dist');
 const pages = [];
@@ -21,7 +22,8 @@ const toFile = urlPath => {
   const rest = urlPath.slice(base.length);
   return join(dist, rest.endsWith('/') || rest === '' ? `${rest}index.html` : rest);
 };
-const allowedExternal = new Set(['https://docs.keystack.ru/']);
+const videoLinks = Object.values(videos).flatMap(v => [v.vk, v.yt]);
+const allowedExternal = new Set(['https://docs.keystack.ru/', ...videoLinks]);
 const forbidden = [
   [/полная изоляци|full isolation/i, 'unverified isolation claim'],
   [/NAT-шлюз|NAT gateway/i, 'unverified NAT gateway claim'],
@@ -81,7 +83,11 @@ for (const lang of ['ru', 'en']) {
   assert.ok(html.includes(`hreflang="${other}" href="${siteUrl}${other}/"`), `${lang}: hreflang alternate`);
   assert.ok(html.includes('href="https://docs.keystack.ru/"'), `${lang}: docs CTA`);
   assert.ok(html.includes('href="mailto:info@keystack.ru"'), `${lang}: demo CTA`);
-  for (const id of ['top', 'capabilities', 'solutions', 'lifecycle']) assert.ok(html.includes(`id="${id}"`), `${lang}: #${id}`);
+  // All four video links on both pages, as plain links: no embed, no third-party script.
+  for (const link of videoLinks) assert.ok(html.includes(`href="${link}"`), `${lang}: video link ${link}`);
+  assert.ok(html.indexOf(`href="${videos[lang].vk}"`) < html.indexOf(`href="${videos[other].vk}"`), `${lang}: own-language video first`);
+  assert.doesNotMatch(html, /<script[^>]+src="https?:/, `${lang}: third-party script`);
+  for (const id of ['top', 'capabilities', 'solutions', 'video', 'lifecycle']) assert.ok(html.includes(`id="${id}"`), `${lang}: #${id}`);
 }
 
 // Every file the CSS names must exist next to the built stylesheet.
