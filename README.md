@@ -28,3 +28,34 @@ record the reason here.
     src/config.mjs      SITE_URL and BASE_PATH
     public/assets/      fonts (Inter, OFL), images, site.js, favicon; copied as is
     scripts/            one-off provenance scripts
+
+## Public address and base path
+
+`SITE_URL` is the public address of the site root, with the base path. It sets the base path
+of every link, the canonical and hreflang links, the sitemap and robots.txt.
+
+| Where | SITE_URL |
+| --- | --- |
+| GitHub Pages project site | `https://<user>.github.io/<repo>/` |
+| Custom domain at the root | `https://example.org/` |
+| Local | unset (`http://localhost:4321/`) |
+
+`BASE_PATH` overrides the path part when it must differ. With `CI=true` the build fails if
+`SITE_URL` is unset, so a broken canonical address never ships.
+
+Preview a Pages-style build:
+
+    SITE_URL=https://user.github.io/keystack-site/ node build.mjs
+    SITE_URL=https://user.github.io/keystack-site/ node preview.mjs
+    # open http://127.0.0.1:4321/keystack-site/
+
+## Deploy
+
+`.github/workflows/pages.yml` builds, checks and tests on every push and pull request, and
+deploys `dist/` on `main` with `actions/deploy-pages`. In the repository settings, Pages source
+must be "GitHub Actions". The workflow takes the address from `actions/configure-pages`, so a
+custom domain set in the Pages settings is picked up with no change to the code.
+
+The built site contains `404.html` (Pages serves it for unknown paths, so every link in it is
+absolute with the base path), `robots.txt`, `sitemap.xml` with hreflang alternates, and
+`.nojekyll`. `/` is a small page that links to `/ru/` and `/en/` and redirects to `/ru/`.
