@@ -3,7 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { base, siteUrl } from './src/config.mjs';
-import { videos } from './src/content.mjs';
+import { videos, vkOwner } from './src/content.mjs';
 
 const dist = resolve(import.meta.dirname, 'dist');
 const pages = [];
@@ -44,6 +44,7 @@ for (const page of pages) {
   assert.match(html, /<title>[^<]+<\/title>/, `${name}: title`);
   assert.match(html, /<link rel="canonical" href="[^"]+">/, `${name}: canonical`);
   for (const [pattern, why] of forbidden) assert.doesNotMatch(html, pattern, `${name}: ${why}`);
+  // No iframe in the HTML itself: assets/video.js injects the player after a click (checked below).
   assert.doesNotMatch(html, /\son\w+="|<iframe|<video|<form|<input|@import|fonts\.googleapis/, `${name}: inline handler, embed or form`);
   assert.doesNotMatch(html, /(?:src|data)="https?:/, `${name}: external required resource`);
   for (const tag of html.match(/<img\b[^>]*>/g) || []) assert.match(tag, /\balt="[^"]+"/, `${name}: img alt`);
@@ -83,11 +84,29 @@ for (const lang of ['ru', 'en']) {
   assert.ok(html.includes(`hreflang="${other}" href="${siteUrl}${other}/"`), `${lang}: hreflang alternate`);
   assert.ok(html.includes('href="https://docs.keystack.ru/"'), `${lang}: docs CTA`);
   assert.ok(html.includes('href="mailto:info@keystack.ru"'), `${lang}: demo CTA`);
-  // All four video links on both pages, as plain links: no embed, no third-party script.
+  // All four video links on both pages as plain links (the fallback under the player), no third-party script.
   for (const link of videoLinks) assert.ok(html.includes(`href="${link}"`), `${lang}: video link ${link}`);
   assert.ok(html.indexOf(`href="${videos[lang].vk}"`) < html.indexOf(`href="${videos[other].vk}"`), `${lang}: own-language video first`);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/, `${lang}: third-party script`);
   for (const id of ['top', 'capabilities', 'solutions', 'video', 'lifecycle']) assert.ok(html.includes(`id="${id}"`), `${lang}: #${id}`);
+}
+
+// The player script: first-party, loads only the two player hosts, only after a click.
+const player = await readFile(join(dist, 'assets/video.js'), 'utf8');
+const playerHosts = [...new Set([...player.matchAll(/https?:\/\/([^/'"?\s]+)/g)].map(m => m[1]))].sort();
+assert.deepEqual(playerHosts, ['vkvideo.ru', 'www.youtube-nocookie.com'], 'video.js: hosts');
+assert.ok(player.includes("'https://www.youtube-nocookie.com/embed/'") && player.includes('?autoplay=1&rel=0'), 'video.js: YouTube embed url');
+assert.ok(player.includes("'https://vkvideo.ru/video_ext.php?oid='") && player.includes('&hd=2&autoplay=1'), 'video.js: VK embed url');
+for (const attr of ['allow', 'allowfullscreen', 'referrerpolicy', 'loading', 'title']) assert.ok(player.includes(`setAttribute('${attr}'`), `video.js: iframe ${attr}`);
+assert.ok(player.includes('autoplay; encrypted-media; fullscreen; picture-in-picture') && player.includes('strict-origin-when-cross-origin'), 'video.js: iframe allow and referrer policy');
+assert.doesNotMatch(player, /\.innerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|addEventListener\('(load|DOMContentLoaded)'/, 'video.js: unsafe call');
+for (const lang of ['ru', 'en']) {
+  const html = await readFile(join(dist, lang, 'index.html'), 'utf8');
+  const own = videos[lang];
+  assert.ok(html.includes(`src="${base}assets/video.js"`), `${lang}: video.js is loaded`);
+  assert.ok(html.includes(`data-default="${own.player}"`) && html.includes(`data-yt-id="${own.ytId}"`) && html.includes(`data-vk-id="${own.vkId}"`) && html.includes(`data-vk-owner="${vkOwner}"`), `${lang}: player data`);
+  assert.equal((html.match(/data-video-poster/g) || []).length, 1, `${lang}: one poster`);
+  assert.match(html, /class="player-switch"[^>]*\shidden/, `${lang}: player switch is hidden until the script runs`);
 }
 
 // Every file the CSS names must exist next to the built stylesheet.

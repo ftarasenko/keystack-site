@@ -63,4 +63,4 @@ https://itkey.com/raskrytie-informatsii/) is not on the page, see open decision 
 
 - Four owner-supplied links: VK 456239017 and YouTube y3dxXwkeh7A are Russian; VK 456239018 and YouTube Lsa6JsY268s are English.
 - Language identified from the YouTube page titles; the VK pages need a sign-in, so VK follows the pairing and order of the links and the VK embed durations (523 s for 456239017 matches the 8:43 Russian cut).
-- Click-to-load: the section is plain links with a CSS poster. No iframe, player script or image from VK or YouTube loads before a click (check.mjs forbids them).
+- Click-to-load: a CSS poster plus public/assets/video.js (no inline handlers). Nothing from VK or YouTube loads before a click; the click injects one iframe from vkvideo.ru (video_ext.php, no hash needed) or www.youtube-nocookie.com. RU defaults to VK, EN to YouTube, with a switch; the plain links stay under the player. check.mjs forbids an iframe in the HTML and any other host in video.js; test.mjs counts external requests before the click.

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { links, videos } from './content.mjs';
+import { links, videos, vkOwner } from './content.mjs';
 
 const partial = name => readFileSync(new URL(`./partials/${name}`, import.meta.url), 'utf8').trim();
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
@@ -16,20 +16,27 @@ export function createTemplates(site) {
   const external = (c, text, cls, extra = '') => `<a href="${links.docs}" target="_blank" rel="noopener noreferrer" class="${cls}"${extra}>${text}<span class="sr-only"> (${escape(c.external)})</span></a>`;
   const outLink = (c, href, inner, cls, extra = '') => `<a href="${href}" target="_blank" rel="noopener noreferrer" class="${cls}"${extra}>${inner}<span class="sr-only"> (${escape(c.external)})</span></a>`;
 
-  // Click-to-load: plain links, no iframe and no third-party request before a click.
+  // Click-to-load: the poster is drawn with the site's own CSS. assets/video.js swaps in the
+  // player (VK Video or YouTube) on a click; without it the poster and the buttons are plain links.
   function videoSection(c) {
     const v = c.video;
     const own = videos[c.lang];
     const alt = videos[c.lang === 'ru' ? 'en' : 'ru'];
+    const order = own.player === 'vk' ? ['vk', 'yt'] : ['yt', 'vk'];
     const play = `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 19,12 8,19" fill="currentColor"/></svg>`;
-    const buttons = [['vk', 'btn btn-primary'], ['yt', 'btn btn-outline']].map(([key, cls]) => outLink(c, own[key], `${escape(v.watch)}&nbsp;${escape(v.platforms[key])}`, cls)).join('');
+    const buttons = order.map((key, i) => outLink(c, own[key], `${escape(v.watch)}&nbsp;${escape(v.platforms[key])}`, i ? 'btn btn-outline' : 'btn btn-primary', ` data-link="${key}"`)).join('');
     const altLinks = ['vk', 'yt'].map(key => outLink(c, alt[key], escape(v.platforms[key]), 'btn btn-outline btn-small', ` lang="${alt.lang}"`)).join('');
     const items = own.highlights.map(item => `<li>${escape(item)}</li>`).join('');
+    const switcher = order.map(key => `<button type="button" class="player-choice" data-provider="${key}" aria-pressed="${key === own.player}">${escape(v.platforms[key])}</button>`).join('');
+    const poster = outLink(c, own[own.player], `<span class="poster-meta">${own.lang.toUpperCase()} · ${escape(own.duration)}</span><span class="poster-play">${play}</span><span class="poster-brand">${cube(28)}<span>KeyStack</span></span>`, 'video-poster', ' data-video-poster').replace(/<span class="sr-only">[^<]*<\/span>/, `<span class="sr-only">${escape(v.play)}: ${escape(own.title)}</span>`);
     return `<section class="video-band" id="video" aria-labelledby="videoTitle">
 <div class="container">
 <div class="video-header"><h2 class="section-heading" id="videoTitle">${lines(v.title)}</h2><p class="video-subline">${lines(v.sub)}</p></div>
 <article class="video-main" aria-label="${escape(v.label)}">
-${outLink(c, own.vk, `<span class="poster-meta">${own.lang.toUpperCase()} · ${escape(own.duration)}</span><span class="poster-play">${play}</span><span class="poster-brand">${cube(28)}<span>KeyStack</span></span>`, 'video-poster', ' tabindex="-1" aria-hidden="true"').replace(/<span class="sr-only">[^<]*<\/span>/, '')}
+<div class="video-player" data-video data-default="${own.player}" data-vk-owner="${vkOwner}" data-vk-id="${own.vkId}" data-yt-id="${own.ytId}" data-title="${escape(own.title)}" data-lang="${own.lang}">
+<div class="video-frame" data-video-frame>${poster}</div>
+<div class="player-switch" role="group" aria-label="${escape(v.playerLabel)}" hidden><span class="player-switch-label" aria-hidden="true">${escape(v.playerLabel)}</span>${switcher}</div>
+</div>
 <div class="video-info">
 <h3 class="video-title" lang="${own.lang}">${escape(own.title)}</h3>
 <p class="video-text">${escape(own.text)}</p>
@@ -81,6 +88,7 @@ ${outLink(c, own.vk, `<span class="poster-meta">${own.lang.toUpperCase()} · ${e
 <link rel="stylesheet" href="${asset('css/styles.css')}">
 <noscript><style>.benefit-rule,.timeline-rule,.node-ring,.option-visual svg{transform:none!important}.benefit-body,.solution-card,.node-label,.pill,.option-card{opacity:1!important;transform:none!important}</style></noscript>
 <script src="${asset('site.js')}" defer></script>
+<script src="${asset('video.js')}" defer></script>
 </head>`;
   }
 

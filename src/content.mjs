@@ -7,7 +7,10 @@ export const links = {
 };
 
 // Published onboarding walkthrough, one video per language and platform.
-// Which link is which language: docs/copy-sources.md.
+// Which link is which language: docs/copy-sources.md. `player` is the platform the page loads first.
+export const vkOwner = '-244071701';
+const vkWatch = id => `https://vkvideo.ru/video${vkOwner}_${id}`;
+const ytWatch = id => `https://www.youtube.com/watch?v=${id}`;
 export const videos = {
   ru: {
     lang: 'ru',
@@ -15,8 +18,11 @@ export const videos = {
     text: 'Весь путь заказчика на одном примере: инженер заводит организацию с квотой, заказывает окружение по шаблону и приглашает человека. Заказчик получает письмо, входит, создаёт виртуальную машину в консоли облака, поднимает сеть, маршрутизатор и машину через Terraform и удаляет всё одной командой. В конце показан KeyStack AI: агент, который собирает логи, метрики и проверки API региона в одну сводку.',
     highlights: ['Заказ окружения по шаблону и приглашение заказчика', 'Лист окружения: адреса, учётные записи, схема', 'Виртуальная машина в консоли облака и через Terraform', 'KeyStack AI: логи, метрики и проверки API региона в одной сводке'],
     duration: '8:43',
-    vk: 'https://vkvideo.ru/video-244071701_456239017',
-    yt: 'https://www.youtube.com/watch?v=y3dxXwkeh7A',
+    player: 'vk',
+    vkId: '456239017',
+    ytId: 'y3dxXwkeh7A',
+    vk: vkWatch('456239017'),
+    yt: ytWatch('y3dxXwkeh7A'),
   },
   en: {
     lang: 'en',
@@ -24,8 +30,11 @@ export const videos = {
     text: 'The whole customer path in one walkthrough: an engineer adds the customer organisation with its quota, orders an environment from a template and invites a person. The customer gets a letter, signs in, creates a virtual machine in the cloud console, builds a network, a router and a machine with Terraform, and deletes everything with one command. The video ends with KeyStack AI, an agent that gathers a region\'s logs, metrics and API checks into one answer.',
     highlights: ['Ordering an environment from a template and inviting the customer', 'The environment sheet: addresses, accounts, layout', 'A virtual machine in the cloud console and with Terraform', 'KeyStack AI: logs, metrics and API checks of a region in one answer'],
     duration: '7:21',
-    vk: 'https://vkvideo.ru/video-244071701_456239018',
-    yt: 'https://www.youtube.com/watch?v=Lsa6JsY268s',
+    player: 'yt',
+    vkId: '456239018',
+    ytId: 'Lsa6JsY268s',
+    vk: vkWatch('456239018'),
+    yt: ytWatch('Lsa6JsY268s'),
   },
 };
 
@@ -75,10 +84,12 @@ export const content = {
       highlights: 'В видео',
       duration: 'Длительность',
       watch: 'Смотреть на',
+      play: 'Смотреть видео',
+      playerLabel: 'Плеер',
       platforms: {vk: 'VK Видео', yt: 'YouTube'},
       altLabel: 'Версия на английском',
       altLinks: 'Ссылки на версию на английском',
-      note: 'Ссылки откроют видео на сайте площадки. Пока вы не перешли, оттуда ничего не загружается.',
+      note: 'Плеер VK Видео или YouTube загрузится только после нажатия на кадр. Пока вы не нажали, с этих площадок ничего не запрашивается. Ссылки под плеером открывают видео на сайте площадки.',
       disclosure: 'Закадровый голос создан искусственным интеллектом. Видео записано на учебном окружении: организации и люди в нём вымышлены, адреса и учётные данные скрыты.',
     },
     lifecycleTitle: 'Цикл жизни облака',
@@ -142,10 +153,12 @@ export const content = {
       highlights: 'In the video',
       duration: 'Duration',
       watch: 'Watch on',
+      play: 'Play the video',
+      playerLabel: 'Player',
       platforms: {vk: 'VK Video', yt: 'YouTube'},
       altLabel: 'Version in Russian',
       altLinks: 'Links to the Russian version',
-      note: 'The links open the video on the platform\'s own site. Nothing is loaded from there until you follow one.',
+      note: 'The VK Video or YouTube player loads only after you press the frame. Until then nothing is requested from those platforms. The links under the player open the video on the platform\'s own site.',
       disclosure: 'The narration is AI-generated. The video was recorded on a demo environment: the organisations and people shown are fictional, and addresses and credentials are blurred.',
     },
     lifecycleTitle: 'The cloud lifecycle',
