@@ -22,7 +22,7 @@ test('call-to-action targets are the agreed ones', () => {
 
 test('copy has no claim that was removed after verification', () => {
   const text = JSON.stringify(content);
-  assert.doesNotMatch(text, /полная изоляци|full isolation|NAT-шлюз|NAT gateway|sales@itkey/i);
+  assert.doesNotMatch(text, /полная изоляци|full isolation|NAT-шлюз|NAT gateway|@itkey\.com/i);
 });
 
 // Build under two different public addresses (the output goes to dist/).

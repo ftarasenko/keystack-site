@@ -40,8 +40,9 @@ Docs pages are under `https://docs.keystack.ru/ru/latest/`.
 
 ## Contact address
 
-The earlier prototype used `sales@itkey.com`. This site uses `info@keystack.ru`: the brief names it
-for «Запросить демо» and it is the address on keystack.ru. `sales@itkey.com` is rejected by `check.mjs`.
+This site uses `info@keystack.ru` for «Запросить демо»: the brief names it and it is the address on keystack.ru.
+An earlier draft used a sales address on the ITKey domain; that address is not used, and `check.mjs` rejects any
+`@itkey.com` address so it cannot come back.
 
 ## Company details
 
