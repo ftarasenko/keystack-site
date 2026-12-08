@@ -1,0 +1,12 @@
+{
+  "name": "keystack-local-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs && node check.mjs",
+    "check": "node check.mjs",
+    "test": "node --test test.mjs",
+    "preview": "node preview.mjs"
+  },
+  "engines": { "node": ">=20.11" }
+}
