@@ -1,26 +1,30 @@
-# KeyStack — локальный прототип
+# keystack-site
 
-Статический RU/EN-сайт, построенный из согласованных материалов `marketing-audit/17-site-brief.md`, `15-copy-ru-en.md` и `product-marketing.md`. Это локальный артефакт: без публикации, серверного обработчика, аналитики, внешних шрифтов и зависимостей.
+Public KeyStack site, Russian (default) and English. The homepage is the Juice-1 design.
 
-Нужен Node.js 20.11+ (проверено на 25.8.1). Устанавливать npm-пакеты не требуется.
+## Commands
 
-```sh
-cd prototypes/keystack-site
-npm run build
-npm test
-npm run preview
-```
+    node build.mjs      # build into dist/
+    node check.mjs      # check dist/: links, assets, anchors, forbidden strings
+    node --test test.mjs
+    node preview.mjs    # serve dist/ on http://127.0.0.1:4321 under the build's base path
 
-Предпросмотр: <http://127.0.0.1:4321/>. Корень содержит только служебный выбор превью. A с запросом индивидуального расчёта: `/a/ru/`, `/a/en/`. B без ценового блока: `/b/ru/`, `/b/en/`. У каждой локали есть `/demo/` и `/pilot/`; у A также `/quote/`. Переключение языка сохраняет страницу и вариант. Посетитель продуктовых страниц не видит переключателя A/B.
+`npm run build` runs build and check; `npm test` and `npm run preview` do the rest. Node 20.11 or newer.
 
-Новый визуальный концепт главной: `/design/ru/` и `/design/en/`. Графитовый первый экран с авторской концептуальной SVG-иллюстрацией и светлые редакционные разделы ниже. Форм на этих двух страницах нет; CTA ведут на существующие A demo/pilot. Старые A/B страницы сохранены. Служебный индекс содержит ссылки на оба концепта. Всего сборка содержит 17 страниц.
+## Why there are no dependencies
 
-`npm run preview -- --port 4322` меняет порт. Сервер слушает только loopback. `dist/` — воспроизводимая сборка, исключённая из Git. Для другой локальной HTTP-раздачи достаточно каталога `dist/`.
+The site is two static pages with a few kilobytes of JavaScript. A generator of about 60 lines,
+a checker and the Node test runner cover it. With no `node_modules` there is nothing to audit,
+pin or update, the Pages build needs no `npm install`, and a new person can read all the code in
+ten minutes. Add a dependency only when a feature needs it (for example a markdown blog), and
+record the reason here.
 
-Формы проверяют обязательные поля, почту и число гипервизоров и открывают `mailto:sales@itkey.com` с подготовленным письмом. Отправку выполняет пользователь в своём почтовом клиенте. Данные не отправляются в HTTP-запросах и не записываются в URL страницы, browser storage или файлы. При отключённом JavaScript поля недоступны, остаётся прямая ссылка на почту; кнопка копирования адреса сообщает об успехе либо предлагает ручное копирование. Текущие автотесты не вызывают внешние протоколы, не отправляют письма и не меняют буфер обмена.
+## Layout
 
-В первоначальной версии браузерного теста вызов валидной формы ошибочно открывал `mailto` и черновики в почтовом клиенте владельца. Письма не отправлялись; черновики не удалялись. Этот вызов и проверка с записью в буфер обмена удалены. Браузерный тест теперь всегда оставляет обязательные поля невалидными; правильное формирование письма проверяется только чистой функцией в `test.mjs`.
-
-Схема на главной — концептуальная архитектура, а не скриншот интерфейса. X5 Salt представлен текстовым публичным кейсом со ссылкой на источник, без выдуманных метрик. Сертифицированная редакция RU `ks2025.1-fstec-sberlinux` описана отдельно от 26.2; EN не получает российское регуляторное обещание.
-
-Генератор выбран вместо Astro для переносимого локального просмотра без загрузки зависимостей. `npm run build` генерирует 17 страниц и проверяет все внутренние ссылки/якоря, эквивалентность локалей, изоляцию A/B, продуктовые ограничения и безопасный fallback форм. `npm test` проверяет URI-кодирование реального содержимого письма, локализованные темы и пустые обязательные значения. Визуальная проверка адаптивности и взаимодействий выполняется отдельно в браузере; итог и доказательства — в отчёте задачи.
+    src/content.mjs     all copy, ru and en (the one place to edit text)
+    src/template.mjs    page markup
+    src/partials/       inline SVG diagrams
+    src/styles.css      all CSS (built to assets/css/styles.css)
+    src/config.mjs      SITE_URL and BASE_PATH
+    public/assets/      fonts (Inter, OFL), images, site.js, favicon; copied as is
+    scripts/            one-off provenance scripts

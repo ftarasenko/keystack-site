@@ -1,5 +1,5 @@
 {
-  "name": "keystack-local-prototype",
+  "name": "keystack-site",
   "private": true,
   "type": "module",
   "scripts": {

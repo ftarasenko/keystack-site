@@ -1,74 +1,97 @@
+// Checks dist/ after a build: structure, local links, assets, fragments, forbidden strings.
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
+import { base, siteUrl } from './src/config.mjs';
 
-const directory = resolve(import.meta.dirname, 'dist');
-const routes = [];
-async function walk(path) {
-  for (const entry of await readdir(path, {withFileTypes:true})) {
-    if (entry.isDirectory()) await walk(join(path, entry.name));
-    else if (entry.name === 'index.html') routes.push(join(path, entry.name));
+const dist = resolve(import.meta.dirname, 'dist');
+const pages = [];
+const walk = async dir => {
+  for (const entry of await readdir(dir, {withFileTypes: true})) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) await walk(path);
+    else if (entry.name.endsWith('.html')) pages.push(path);
   }
-}
-await walk(directory);
-assert.equal(routes.length, 17, 'Expected preview index, 14 original product routes and two design concepts');
-let linkCount = 0;
-for (const path of routes) {
-  const html = await readFile(path, 'utf8');
-  const route = path.slice(directory.length).replace(/index\.html$/, '');
-  assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${route}: one h1`);
-  assert.match(html, /<html lang="(ru|en)">/);
-  assert.match(html, /name="viewport"/);
-  assert.doesNotMatch(html, /(?:src|action)="https?:|@import|fonts\.google|<iframe|<video/, `${route}: no external required requests`);
-  if (route.startsWith('/b/')) assert.doesNotMatch(html, /\/quote\/|priced per hypervisor|оплачивается по числу|Годовая подписка|annual subscription/i, `${route}: B has no commercial block or quote route`);
-  for (const [, attribute, raw] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
-    if (/^(https?:|mailto:)/.test(raw)) continue;
-    assert.ok(raw.startsWith('/') || raw.startsWith('#'), `${route}: absolute local links`);
-    const [target, fragment] = raw.split('#');
-    if (/^\/[ab]\//.test(route) && /^\/[ab]\//.test(target)) assert.equal(target.split('/')[1], route.split('/')[1], `${route}: variant isolation`);
-    const targetPath = target ? join(directory, target, target.endsWith('/') ? 'index.html' : '') : path;
-    await stat(targetPath).catch(() => {throw new Error(`${route}: broken ${attribute} ${raw}`);});
-    if (fragment) {
-      const targetHtml = await readFile(targetPath, 'utf8');
-      assert.ok(targetHtml.includes(`id="${fragment}"`), `${route}: missing anchor ${raw}`);
+};
+await walk(dist);
+assert.deepEqual(pages.map(p => p.slice(dist.length)).sort(), ['/404.html', '/en/index.html', '/index.html', '/ru/index.html']);
+
+const exists = async file => stat(file).then(() => true, () => false);
+const toFile = urlPath => {
+  const rest = urlPath.slice(base.length);
+  return join(dist, rest.endsWith('/') || rest === '' ? `${rest}index.html` : rest);
+};
+const allowedExternal = new Set(['https://docs.keystack.ru/']);
+const forbidden = [
+  [/\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b|\b192\.168\.\d/, 'private IP address'],
+  [/\.(vm\.)?lab\.itkey\.com|gitlab\.itkey|vault\.itkey|harbor\.private|repo\.itkey|warp\.e2e|platform-ops|\bPQ-[0-9a-f]{6}\b|\bPO\d{3,}\b/i, 'internal host or task id'],
+  [/sales@itkey\.com/, 'prototype address (the brief says info@keystack.ru)'],
+  [/lorem ipsum|TODO|FIXME/i, 'placeholder text'],
+];
+
+let links = 0;
+for (const page of pages) {
+  const name = page.slice(dist.length);
+  const html = await readFile(page, 'utf8');
+  assert.match(html, /<html lang="(ru|en)">/, `${name}: html lang`);
+  assert.match(html, /name="viewport"/, `${name}: viewport`);
+  assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${name}: one h1`);
+  assert.match(html, /<title>[^<]+<\/title>/, `${name}: title`);
+  assert.match(html, /<link rel="canonical" href="[^"]+">/, `${name}: canonical`);
+  for (const [pattern, why] of forbidden) assert.doesNotMatch(html, pattern, `${name}: ${why}`);
+  assert.doesNotMatch(html, /\son\w+="|<iframe|<video|<form|<input|@import|fonts\.googleapis/, `${name}: inline handler, embed or form`);
+  assert.doesNotMatch(html, /(?:src|data)="https?:/, `${name}: external required resource`);
+  for (const tag of html.match(/<img\b[^>]*>/g) || []) assert.match(tag, /\balt="[^"]+"/, `${name}: img alt`);
+  for (const tag of html.match(/<a\b[^>]*target="_blank"[^>]*>/g) || []) assert.match(tag, /rel="noopener noreferrer"/, `${name}: target=_blank rel`);
+
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, `${name}: unique ids`);
+
+  for (const [, attr, raw] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {
+    if (raw.startsWith('mailto:')) { assert.equal(raw, 'mailto:info@keystack.ru', `${name}: mailto`); continue; }
+    if (/^https?:/.test(raw)) {
+      if (allowedExternal.has(raw) && attr === 'href') { links++; continue; }
+      if (raw.startsWith(siteUrl)) {
+        assert.ok(await exists(toFile(base + raw.slice(siteUrl.length))), `${name}: broken absolute ${raw}`);
+        continue;
+      }
+      assert.fail(`${name}: unexpected external ${attr} ${raw}`);
     }
-    linkCount++;
-  }
-  if (route === '/') continue;
-  if (route.startsWith('/design/')) {
-    const locale = route.split('/')[2];
-    const other = locale === 'ru' ? 'en' : 'ru';
-    assert.ok(html.includes(`href="/design/${other}/"`));
-    assert.ok(html.includes(locale === 'ru' ? 'ООО «Ключевые ИТ решения»' : 'ITKey Tech Ltd'));
-    assert.ok(html.includes(locale === 'ru' ? 'Высокая доступность (HA) виртуальных машин и гипервизоров' : 'High availability (HA) for virtual machines and hypervisors'));
-    assert.ok(html.includes('Kubernetes as a Service'));
-    assert.doesNotMatch(html, /<form|<input|data-copy-email|data-contact-form/);
-    assert.ok(html.includes(`href="/a/${locale}/demo/"`));
-    assert.ok(html.includes(`href="/a/${locale}/pilot/"`));
-    if (locale === 'ru') assert.match(html, /ks2025\.1-fstec-sberlinux/);
-    else assert.doesNotMatch(html, /fstec|ФСТЭК/);
-    continue;
-  }
-  const [, variant, locale, page] = route.split('/');
-  const alternate = `/${variant}/${locale === 'ru' ? 'en' : 'ru'}/${page ? `${page}/` : ''}`;
-  assert.ok(html.includes(`href="${alternate}"`), `${route}: equivalent locale path`);
-  assert.ok(html.includes(locale === 'ru' ? 'ООО «Ключевые ИТ решения»' : 'ITKey Tech Ltd'));
-  assert.ok(html.includes('sales@itkey.com'));
-  if (!page) {
-    for (const id of ['solutions', 'capabilities', 'security', 'support']) assert.ok(html.includes(`id="${id}"`));
-    assert.ok(html.includes(locale === 'ru' ? 'Высокая доступность (HA) виртуальных машин и гипервизоров' : 'High availability (HA) for virtual machines and hypervisors'));
-    assert.ok(html.includes('Kubernetes as a Service'));
-    assert.ok(html.includes(locale === 'ru' ? 'GPU в текущую программу демонстрации не входит' : 'GPU functionality is not included in the current demo'));
-    if (locale === 'en') assert.doesNotMatch(html, /fstec|ФСТЭК|сертифиц/);
-    else assert.match(html, /ks2025\.1-fstec-sberlinux/);
-  } else {
-    assert.match(html, /<fieldset disabled>/, `${route}: forms cannot submit without JS`);
-    assert.match(html, /novalidate method="post"/, `${route}: no GET query leak`);
-    for (const field of ['name', 'company', 'email', ...(page === 'pilot' ? ['task'] : [])]) assert.match(html, new RegExp(`id="${field}" name="${field}" required`));
-    assert.doesNotMatch(html, /Заявка отправлена|Request sent|Email sent/);
+    if (raw.startsWith('#')) {
+      assert.ok(ids.includes(raw.slice(1)) || raw === '#top', `${name}: missing anchor ${raw}`);
+      links++;
+      continue;
+    }
+    assert.ok(raw.startsWith(base), `${name}: local ${attr} must start with ${base}: ${raw}`);
+    const [target, fragment] = raw.split('#');
+    const file = toFile(target);
+    assert.ok(await exists(file), `${name}: broken ${attr} ${raw}`);
+    if (fragment && file.endsWith('.html')) assert.ok((await readFile(file, 'utf8')).includes(`id="${fragment}"`), `${name}: missing anchor ${raw}`);
+    links++;
   }
 }
-const js = await readFile(new URL('site.js', import.meta.url), 'utf8');
-assert.doesNotMatch(js, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|history\.(?:push|replace)State/);
-assert.match(js, /event\.preventDefault\(\)/);
-console.log(`PASS: 17 pages; ${linkCount} internal links/assets; anchors, locales, variant isolation, scope, no external assets, safe form fallback.`);
+
+for (const lang of ['ru', 'en']) {
+  const html = await readFile(join(dist, lang, 'index.html'), 'utf8');
+  const other = lang === 'ru' ? 'en' : 'ru';
+  assert.ok(html.includes(`href="${base}${other}/"`), `${lang}: link to the other language`);
+  assert.ok(html.includes(`hreflang="${other}" href="${siteUrl}${other}/"`), `${lang}: hreflang alternate`);
+  assert.ok(html.includes('href="https://docs.keystack.ru/"'), `${lang}: docs CTA`);
+  assert.ok(html.includes('href="mailto:info@keystack.ru"'), `${lang}: demo CTA`);
+  for (const id of ['top', 'capabilities', 'solutions', 'lifecycle']) assert.ok(html.includes(`id="${id}"`), `${lang}: #${id}`);
+}
+
+// Every file the CSS names must exist next to the built stylesheet.
+const css = await readFile(join(dist, 'assets/css/styles.css'), 'utf8');
+for (const [, url] of css.matchAll(/url\(['"]?([^)'"]+)['"]?\)/g)) {
+  if (url.startsWith('data:')) continue;
+  assert.ok(await exists(resolve(dist, 'assets/css', url)), `css: missing ${url}`);
+}
+
+const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
+assert.ok(robots.includes(`Sitemap: ${siteUrl}sitemap.xml`), 'robots.txt sitemap');
+const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
+for (const l of ['ru', 'en']) assert.ok(sitemap.includes(`<loc>${siteUrl}${l}/</loc>`), `sitemap ${l}`);
+assert.ok(await exists(join(dist, 'assets/fonts/OFL.txt')), 'font licence ships with the fonts');
+
+console.log(`check: ok, ${pages.length} pages, ${links} links, base ${base}`);
