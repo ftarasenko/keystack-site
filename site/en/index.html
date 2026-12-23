@@ -15,7 +15,7 @@ h2{font-size:clamp(32px,4.2vw,58px)}img{display:block;max-width:100%;height:auto
 .p{background:var(--v);color:#fff}.p:hover{background:#4329b8}
 .g{border:1.5px solid currentColor}.g:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* hero */
-.hero{position:relative;overflow:clip}
+.hero{position:relative;overflow:clip}.hero:has(.mm[open]){overflow-y:visible}
 header{position:relative;z-index:3;display:flex;align-items:center;gap:36px;padding-block:22px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;text-decoration:none}.logo img{width:30px}
 nav{display:flex;gap:30px;margin-left:auto}nav a,.lang a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:6px}
@@ -113,7 +113,7 @@ header{gap:28px}nav{gap:24px}nav a[aria-current]{text-decoration:underline;text-
 </style></head>
 <body>
 <section class="hero"><div class="field"></div>
-<div class="w"><header><a class="logo" href="index.html"><img src="../favicon.svg" alt="">KeyStack</a><nav><a href="index.html#console">Product</a><a href="how.html">How it works</a><a href="security.html">Security</a><a href="releases.html">Releases</a><a href="blog.html">Blog</a><a href="https://docs.keystack.ru/">Documentation</a></nav><details class="mm"><summary>Menu</summary><div><a href="index.html#console">Product</a><a href="how.html">How it works</a><a href="security.html">Security</a><a href="releases.html">Releases</a><a href="blog.html">Blog</a><a href="https://docs.keystack.ru/">Documentation</a></div></details><a class="lg" hreflang="ru" lang="ru" href="../index.html">RU</a><a class="btn p" href="#contact">Contact us</a></header>
+<div class="w"><header><a class="logo" href="index.html"><img src="../favicon.svg" alt="">KeyStack</a><nav><a href="index.html#console">Product</a><a href="how.html">How it works</a><a href="security.html">Security</a><a href="releases.html">Releases</a><a href="blog.html">Blog</a><a href="https://docs.keystack.ru/">Documentation</a></nav><details class="mm"><summary>Menu</summary><div><a href="index.html#console">Product</a><a href="how.html">How it works</a><a href="security.html">Security</a><a href="releases.html">Releases</a><a href="blog.html">Blog</a><a href="https://docs.keystack.ru/">Documentation</a><a href="#contact">Contact us</a></div></details><a class="lg" hreflang="ru" lang="ru" href="../index.html">RU</a><a class="btn p" href="#contact">Contact us</a></header>
 <div class="hg"><div><h1>Your own cloud on&nbsp;your own servers</h1><p class="lead">KeyStack turns your servers into a private cloud based on OpenStack: virtual machines and Kubernetes clusters, networks, disks and GPUs for your teams. All in one console.</p><div class="cta"><a class="btn p" href="#video">Watch the video</a><a class="btn g" href="how.html">How it works</a></div><p class="proof"><b>More than 30,000 hypervisors</b> run in customer deployments.</p></div>
 <div class="art in-anim"><img src="../img/stack-b2-en.webp" width="1162" height="1431" alt="Cloud layers: servers, GPUs, network, disks, machines, containers and the KeyStack console on top"><ul><li style="top:14%">Console</li><li style="top:41%">Containers and machines</li><li style="top:66%">GPU, network and disks</li><li style="top:86%">Servers</li></ul></div></div></div></section>
 
